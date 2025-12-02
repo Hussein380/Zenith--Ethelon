@@ -64,12 +64,14 @@ exports.createOrder = async (req, res) => {
 
     await order.save();
 
-    // Update product stock
-    for (const item of orderItems) {
-      await Product.findByIdAndUpdate(item.product, {
-        $inc: { stock: -item.quantity }
-      });
-    }
+    // Update product stock using bulk operation
+    const stockUpdates = orderItems.map(item => ({
+      updateOne: {
+        filter: { _id: item.product },
+        update: { $inc: { stock: -item.quantity } }
+      }
+    }));
+    await Product.bulkWrite(stockUpdates);
 
     // Clear cart
     cart.items = [];
@@ -177,12 +179,14 @@ exports.cancelOrder = async (req, res) => {
     order.orderStatus = 'cancelled';
     await order.save();
 
-    // Restore product stock
-    for (const item of order.items) {
-      await Product.findByIdAndUpdate(item.product, {
-        $inc: { stock: item.quantity }
-      });
-    }
+    // Restore product stock using bulk operation
+    const stockUpdates = order.items.map(item => ({
+      updateOne: {
+        filter: { _id: item.product },
+        update: { $inc: { stock: item.quantity } }
+      }
+    }));
+    await Product.bulkWrite(stockUpdates);
 
     res.json({
       success: true,

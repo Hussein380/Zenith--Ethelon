@@ -463,9 +463,18 @@ input {
   transition: all var(--transition);
 }
 
-.product-card:hover .product-actions {
+.product-card:hover .product-actions,
+.product-card:focus-within .product-actions {
   opacity: 1;
   transform: translateX(0);
+}
+
+/* Make actions visible on touch devices */
+@media (hover: none) {
+  .product-actions {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .product-action-btn {
@@ -478,9 +487,11 @@ input {
   transition: all var(--transition);
 }
 
-.product-action-btn:hover {
+.product-action-btn:hover,
+.product-action-btn:focus {
   background: var(--primary-color);
   color: white;
+  outline: none;
 }
 
 .product-info {

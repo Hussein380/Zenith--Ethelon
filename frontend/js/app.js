@@ -1,5 +1,5 @@
-// API Configuration
-const API_BASE_URL = 'http://localhost:3000/api';
+// API Configuration - uses relative URLs when no API_BASE_URL is specified
+const API_BASE_URL = window.API_BASE_URL || '/api';
 
 // State Management
 const state = {
